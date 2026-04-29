@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Account Review System</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  margin:0;
+  background:black;
+  color:#00ff9f;
+  font-family:Consolas;
+}
+
+.container{
+  max-width:520px;
+  margin:auto;
+  padding:15px;
+}
+
+h2{text-align:center;}
+
+input{
+  width:100%;
+  padding:10px;
+  margin:6px 0;
+  background:#111;
+  border:1px solid #00ff9f;
+  color:#00ff9f;
+}
+
+button{
+  width:100%;
+  padding:10px;
+  margin-top:6px;
+  background:#00ff9f;
+  color:black;
+  border:none;
+  font-weight:bold;
+}
+
+button:hover{background:#00cc7a;}
+
+#output{
+  border:1px solid #00ff9f;
+  padding:10px;
+  margin-top:10px;
+  white-space:pre-wrap;
+  min-height:150px;
+}
+
+.card{
+  border:1px solid #00ff9f;
+  padding:10px;
+  margin-top:10px;
+}
+
+.hide{display:none;}
+.badge{color:red;font-weight:bold;}
+.section{margin-top:20px;border-top:1px solid #00ff9f;padding-top:10px;}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Account Review System ⚡</h2>
+
+<!-- USER AUTH -->
+<div id="auth">
+
+<h3>Signup</h3>
+<input id="su_name" placeholder="Name">
+<input id="su_email" placeholder="Email">
+<input id="su_pass" type="password" placeholder="Password">
+<button onclick="signup()">Create Account</button>
+
+<hr>
+
+<h3>Login</h3>
+<input id="li_email" placeholder="Email">
+<input id="li_pass" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+
+</div>
+
+<!-- USER PANEL -->
+<div id="app" class="hide">
+
+<h3>Message Generator</h3>
+
+<input id="username" placeholder="Username">
+<input id="number" placeholder="Number">
+<input id="email" placeholder="Email">
+<input id="device" placeholder="Device">
+<input id="date" type="date">
+
+<button onclick="generate()">Generate Message</button>
+
+<div id="output"></div>
+
+<button onclick="copyText()">Copy</button>
+<button onclick="sendMail()">Email</button>
+
+</div>
+
+<!-- ADMIN -->
+<div class="section">
+
+<h3>Admin Login</h3>
+<input id="ad_email" placeholder="Admin Email">
+<input id="ad_pass" type="password" placeholder="Password">
+<button onclick="adminLogin()">Login Admin</button>
+
+<div id="adminPanel" class="hide">
+
+<h3>Admin Panel</h3>
+
+<button onclick="loadUsers()">Load Users</button>
+
+<div id="users"></div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+// ================= STORAGE =================
+function getUsers(){
+return JSON.parse(localStorage.getItem("users")||"[]");
+}
+
+function saveUsers(u){
+localStorage.setItem("users",JSON.stringify(u));
+}
+
+// ================= SIGNUP =================
+function signup(){
+let users=getUsers();
+
+users.push({
+id:Date.now(),
+name:su_name.value,
+email:su_email.value,
+password:su_pass.value,
+status:"active"
+});
+
+saveUsers(users);
+alert("Account created successfully ✅");
+}
+
+// ================= LOGIN =================
+function login(){
+let users=getUsers();
+
+let found=users.find(u=>
+u.email===li_email.value &&
+u.password===li_pass.value &&
+u.status!=="suspended"
+);
+
+if(found){
+auth.classList.add("hide");
+app.classList.remove("hide");
+}else{
+alert("Login failed ❌ or account suspended 🚫");
+}
+}
+
+// ================= MESSAGE GENERATOR =================
+function generate(){
+
+const intro=[
+"I am respectfully requesting a full review of my account status and the restriction applied to it.",
+"I am submitting a formal request for a careful reassessment of my account situation.",
+"I would like to request clarification and a full review of my account status."
+];
+
+const usage=[
+"My usage has always been responsible and aligned with general platform expectations.",
+"I have consistently used the service in a normal and appropriate manner.",
+"My activity has always been standard and intended for legitimate use."
+];
+
+const concern=[
+"If there was an error or incorrect flagging, I kindly request a manual review.",
+"If any automated system caused this, I respectfully ask for reevaluation.",
+"If a mistake occurred, I would appreciate a proper investigation."
+];
+
+const closing=[
+"I would appreciate your assistance in resolving this matter.",
+"Kindly review my request and provide feedback or resolution.",
+"Thank you for your time and consideration."
+];
+
+const msg=
+`Hello,
+
+${random(intro)}
+
+${random(usage)}
+
+${random(concern)}
+
+${random(closing)}
+
+Details:
+Username: ${username.value}
+Number: ${number.value}
+Device: ${device.value}
+Date: ${date.value}
+Email: ${email.value}
+
+I am willing to cooperate fully with any verification required.`;
+
+output.innerText=msg;
+}
+
+// ================= RANDOM =================
+function random(a){
+return a[Math.floor(Math.random()*a.length)];
+}
+
+// ================= COPY =================
+function copyText(){
+navigator.clipboard.writeText(output.innerText);
+alert("Copied successfully ✅");
+}
+
+// ================= EMAIL =================
+function sendMail(){
+window.location.href=
+"mailto:support@whatsapp.com?subject=Request&body="+
+encodeURIComponent(output.innerText);
+}
+
+// ================= ADMIN LOGIN =================
+const ADMIN_EMAIL="shyleboy@gmail.com";
+const ADMIN_PASS="toppy pinky";
+
+function adminLogin(){
+if(ad_email.value===ADMIN_EMAIL &&
+ad_pass.value===ADMIN_PASS){
+adminPanel.classList.remove("hide");
+}else{
+alert("❌ Wrong admin login");
+}
+}
+
+// ================= LOAD USERS =================
+function loadUsers(){
+let users=getUsers();
+
+let html="";
+
+users.forEach(u=>{
+html+=`
+<div class="card">
+<b>${u.name}</b><br>
+${u.email}<br>
+Status: ${u.status}<br><br>
+
+<button onclick="del(${u.id})">Delete</button>
+<button onclick="suspend(${u.id})">Suspend</button>
+</div>
+`;
+});
+
+document.getElementById("users").innerHTML=html;
+}
+
+// ================= DELETE =================
+function del(id){
+let users=getUsers().filter(u=>u.id!==id);
+saveUsers(users);
+loadUsers();
+}
+
+// ================= SUSPEND =================
+function suspend(id){
+let users=getUsers().map(u=>{
+if(u.id===id)u.status="suspended";
+return u;
+});
+saveUsers(users);
+loadUsers();
+}
+
+</script>
+
+</body>
+</html>
